@@ -1,0 +1,62 @@
+# Restaurant Reservation API
+
+Restoran stollarini onlayn bron qilish uchun REST API. Asosiy vazifasi: bitta stol bir vaqtga ikki marta band qilinishining oldini olish.
+
+## Imkoniyatlar
+
+- Ro'yxatdan o'tish va JWT orqali kirish
+- Restoran va stollarni qo'shish (faqat admin)
+- Tanlangan vaqtda bo'sh stollarni qidirish
+- Stol bron qilish: vaqt to'qnashuvi va o'tib ketgan sana tekshiriladi
+- O'z bronlarini ko'rish va holatini o'zgartirish
+
+## Texnologiyalar
+
+Python, FastAPI, SQLAlchemy, PostgreSQL, Alembic, Pydantic, JWT
+
+## Ishga tushirish
+
+```bash
+git clone https://github.com/jamoliddinusarov1-create/restaurant-reservation-api.git
+cd restaurant-reservation-api
+
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+cp .env.example .env   # qiymatlarni o'zingizniki bilan almashtiring
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+Swagger hujjati: http://127.0.0.1:8000/docs
+
+## Endpointlar
+
+Barcha manzillar `/api/v1` bilan boshlanadi.
+
+| Metod | Manzil | Vazifasi | Kim uchun |
+|---|---|---|---|
+| POST | `/auth/register` | Ro'yxatdan o'tish | Hamma |
+| POST | `/auth/login` | JWT token olish | Hamma |
+| GET | `/restaurants/` | Restoranlar ro'yxati | Hamma |
+| GET | `/restaurants/{restaurant_id}` | Bitta restoran | Hamma |
+| POST | `/restaurants/` | Restoran qo'shish | Admin |
+| GET | `/tables/restaurant/{restaurant_id}` | Restoran stollari | Hamma |
+| POST | `/tables/` | Stol qo'shish | Admin |
+| GET | `/reservations/available` | Bo'sh stollar | Hamma |
+| POST | `/reservations/` | Stol bron qilish | Foydalanuvchi |
+| GET | `/reservations/my` | Mening bronlarim | Foydalanuvchi |
+| PATCH | `/reservations/{reservation_id}/status` | Bron holatini o'zgartirish | Bron egasi yoki admin |
+
+## Loyiha tuzilishi
+
+```
+app/
+├── api/v1/endpoints/   # endpointlar
+├── core/               # sozlamalar, baza, xavfsizlik
+├── crud/               # baza bilan ishlash
+├── models/             # SQLAlchemy modellari
+└── schemas/            # Pydantic sxemalari
+alembic/                # migratsiyalar
+```
