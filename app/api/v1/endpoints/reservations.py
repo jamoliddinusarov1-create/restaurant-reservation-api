@@ -48,6 +48,9 @@ def create_new_reservation(
 ):
     if reservation_in.start_time >= reservation_in.end_time:
         raise HTTPException(status_code=400, detail="Vaqt oralig'i noto'g'ri kiritilgan.")
+
+    if reservation_in.start_time < datetime.now(reservation_in.start_time.tzinfo):
+        raise HTTPException(status_code=400, detail="O'tib ketgan vaqtga bron qilib bo'lmaydi.")
     
     table = get_table(db, table_id=reservation_in.table_id)
     if not table:
@@ -91,5 +94,18 @@ def change_reservation_status(
     # Faqat o'zining bronini yoki admin o'zgartira olishi mumkin
     if reservation.user_id != current_user.id and not current_user.is_superuser:
         raise HTTPException(status_code=403, detail="Ruxsat etilmagan.")
+
+    # Bekor qilingan bron qayta tasdiqlansa, stol hali bo'shligini tekshiramiz
+    if (
+        status_in.status == ReservationStatus.CONFIRMED
+        and reservation.status != ReservationStatus.CONFIRMED
+        and check_table_conflict(
+            db,
+            table_id=reservation.table_id,
+            start_time=reservation.start_time,
+            end_time=reservation.end_time,
+        )
+    ):
+        raise HTTPException(status_code=400, detail="Bu vaqtda stol boshqa mijozga band qilingan.")
 
     return update_reservation_status(db, reservation=reservation, status=status_in.status)
