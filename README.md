@@ -16,6 +16,8 @@ Python, FastAPI, SQLAlchemy, PostgreSQL, Alembic, Pydantic, JWT
 
 ## Ishga tushirish
 
+PostgreSQL ishlab turishi va `restaurant_db` nomli bo'sh baza yaratilgan bo'lishi kerak.
+
 ```bash
 git clone https://github.com/jamoliddinusarov1-create/restaurant-reservation-api.git
 cd restaurant-reservation-api
@@ -30,6 +32,12 @@ uvicorn app.main:app --reload
 ```
 
 Swagger hujjati: http://127.0.0.1:8000/docs
+
+Restoran va stollarni faqat admin qo'sha oladi. Ro'yxatdan o'tgach, foydalanuvchini bazada admin qiling:
+
+```sql
+UPDATE users SET is_superuser = true WHERE email = 'sizning@email.com';
+```
 
 ## Endpointlar
 
