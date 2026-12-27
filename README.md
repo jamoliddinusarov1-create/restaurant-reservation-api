@@ -39,6 +39,15 @@ Restoran va stollarni faqat admin qo'sha oladi. Ro'yxatdan o'tgach, foydalanuvch
 UPDATE users SET is_superuser = true WHERE email = 'sizning@email.com';
 ```
 
+## Testlar
+
+Testlar xotiradagi SQLite bazasida ishlaydi, PostgreSQL kerak emas.
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
 ## Endpointlar
 
 Barcha manzillar `/api/v1` bilan boshlanadi.
@@ -67,4 +76,5 @@ app/
 ├── models/             # SQLAlchemy modellari
 └── schemas/            # Pydantic sxemalari
 alembic/                # migratsiyalar
+tests/                  # testlar
 ```
