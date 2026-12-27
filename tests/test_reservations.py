@@ -1,0 +1,99 @@
+from datetime import datetime, timedelta
+
+import pytest
+
+URL = "/api/v1/reservations/"
+DAY = (datetime.now() + timedelta(days=1)).replace(
+    hour=0, minute=0, second=0, microsecond=0
+)
+
+
+def payload(table, start, end, day=DAY):
+    return {
+        "table_id": table.id,
+        "start_time": (day + timedelta(hours=start)).isoformat(),
+        "end_time": (day + timedelta(hours=end)).isoformat(),
+    }
+
+
+def test_reservation_requires_login(client, table):
+    assert client.post(URL, json=payload(table, 18, 20)).status_code == 401
+
+
+def test_create_reservation(client, table, login):
+    headers = login("ali@example.com")
+    response = client.post(URL, json=payload(table, 18, 20), headers=headers)
+    assert response.status_code == 201
+    assert response.json()["status"] == "confirmed"
+    assert len(client.get(URL + "my", headers=headers).json()) == 1
+
+
+@pytest.mark.parametrize(
+    "start, end, expected",
+    [
+        (18, 20, 400),  # aynan bir xil vaqt
+        (17, 19, 400),  # boshiga to'g'ri keladi
+        (19, 21, 400),  # oxiriga to'g'ri keladi
+        (17, 21, 400),  # to'liq qamrab oladi
+        (16, 18, 201),  # undan oldin tugaydi
+        (20, 22, 201),  # undan keyin boshlanadi
+    ],
+)
+def test_overlapping_reservations(client, table, login, start, end, expected):
+    first = login("ali@example.com")
+    second = login("vali@example.com")
+    assert client.post(URL, json=payload(table, 18, 20), headers=first).status_code == 201
+    response = client.post(URL, json=payload(table, start, end), headers=second)
+    assert response.status_code == expected
+
+
+def test_past_reservation_is_rejected(client, table, login):
+    data = payload(table, 18, 20, day=DAY - timedelta(days=7))
+    response = client.post(URL, json=data, headers=login("ali@example.com"))
+    assert response.status_code == 400
+
+
+def test_end_before_start_is_rejected(client, table, login):
+    response = client.post(
+        URL, json=payload(table, 20, 18), headers=login("ali@example.com")
+    )
+    assert response.status_code == 400
+
+
+def test_available_hides_booked_table(client, table, login):
+    data = payload(table, 18, 20)
+    params = {
+        "restaurant_id": table.restaurant_id,
+        "start_time": data["start_time"],
+        "end_time": data["end_time"],
+    }
+    assert len(client.get(URL + "available", params=params).json()) == 1
+    client.post(URL, json=data, headers=login("ali@example.com"))
+    assert client.get(URL + "available", params=params).json() == []
+
+
+def test_other_user_cannot_change_status(client, table, login):
+    owner = login("ali@example.com")
+    other = login("vali@example.com")
+    booking = client.post(URL, json=payload(table, 18, 20), headers=owner).json()
+    response = client.patch(
+        f"{URL}{booking['id']}/status", json={"status": "cancelled"}, headers=other
+    )
+    assert response.status_code == 403
+
+
+def test_cancelled_booking_cannot_be_reconfirmed_when_table_is_taken(
+    client, table, login
+):
+    first = login("ali@example.com")
+    second = login("vali@example.com")
+    data = payload(table, 18, 20)
+    booking = client.post(URL, json=data, headers=first).json()
+    status_url = f"{URL}{booking['id']}/status"
+
+    response = client.patch(status_url, json={"status": "cancelled"}, headers=first)
+    assert response.status_code == 200
+    assert client.post(URL, json=data, headers=second).status_code == 201
+
+    response = client.patch(status_url, json={"status": "confirmed"}, headers=first)
+    assert response.status_code == 400
