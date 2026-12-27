@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class TableBase(BaseModel):
@@ -7,6 +7,7 @@ class TableBase(BaseModel):
 
 
 class TableCreate(TableBase):
+    seats: int = Field(gt=0)
     restaurant_id: int
 
 
