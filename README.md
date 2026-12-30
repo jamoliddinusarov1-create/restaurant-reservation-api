@@ -48,6 +48,8 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
+`main`ga har bir push va pull requestda testlar GitHub Actions'da ham ishga tushadi.
+
 ## Endpointlar
 
 Barcha manzillar `/api/v1` bilan boshlanadi.
