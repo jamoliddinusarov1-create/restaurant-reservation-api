@@ -11,6 +11,17 @@ def get_tables_by_restaurant(db: Session, restaurant_id: int):
     return db.query(Table).filter(Table.restaurant_id == restaurant_id).all()
 
 
+def get_table_by_number(db: Session, restaurant_id: int, table_number: str):
+    return (
+        db.query(Table)
+        .filter(
+            Table.restaurant_id == restaurant_id,
+            Table.table_number == table_number,
+        )
+        .first()
+    )
+
+
 def create_table(db: Session, table_in: TableCreate):
     db_table = Table(
         table_number=table_in.table_number,
