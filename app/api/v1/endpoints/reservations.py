@@ -36,7 +36,10 @@ def get_available_tables_endpoint(
 ):
     if start_time >= end_time:
         raise HTTPException(status_code=400, detail="Boshlanish vaqti tugash vaqtidan oldin bo'lishi kerak.")
-    
+
+    if not get_restaurant(db, restaurant_id=restaurant_id):
+        raise HTTPException(status_code=404, detail="Restoran topilmadi.")
+
     return get_available_tables(db, restaurant_id=restaurant_id, start_time=start_time, end_time=end_time)
 
 

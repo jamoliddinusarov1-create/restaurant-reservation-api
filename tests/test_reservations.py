@@ -97,3 +97,13 @@ def test_cancelled_booking_cannot_be_reconfirmed_when_table_is_taken(
 
     response = client.patch(status_url, json={"status": "confirmed"}, headers=first)
     assert response.status_code == 400
+
+
+def test_available_returns_404_for_unknown_restaurant(client, table):
+    data = payload(table, 18, 20)
+    params = {
+        "restaurant_id": table.restaurant_id + 1,
+        "start_time": data["start_time"],
+        "end_time": data["end_time"],
+    }
+    assert client.get(URL + "available", params=params).status_code == 404
