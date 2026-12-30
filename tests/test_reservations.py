@@ -107,3 +107,33 @@ def test_available_returns_404_for_unknown_restaurant(client, table):
         "end_time": data["end_time"],
     }
     assert client.get(URL + "available", params=params).status_code == 404
+
+
+def test_same_moment_in_different_timezones_conflicts(client, table, login):
+    data = payload(table, 18, 20)
+    tashkent = {
+        **data,
+        "start_time": data["start_time"] + "+05:00",
+        "end_time": data["end_time"] + "+05:00",
+    }
+    in_utc = payload(table, 13, 15)
+    in_utc = {
+        **in_utc,
+        "start_time": in_utc["start_time"] + "+00:00",
+        "end_time": in_utc["end_time"] + "+00:00",
+    }
+    response = client.post(URL, json=tashkent, headers=login("ali@example.com"))
+    assert response.status_code == 201
+    assert response.json()["start_time"] == data["start_time"]
+
+    second = login("vali@example.com")
+    assert client.post(URL, json=in_utc, headers=second).status_code == 400
+    # Mintaqasiz vaqt Toshkent vaqti deb olinadi
+    assert client.post(URL, json=data, headers=second).status_code == 400
+
+
+def test_mixed_timezone_formats_are_accepted(client, table, login):
+    data = payload(table, 18, 20)
+    data["start_time"] += "+05:00"
+    response = client.post(URL, json=data, headers=login("ali@example.com"))
+    assert response.status_code == 201

@@ -7,6 +7,8 @@ class Settings(BaseSettings):
     SECRET_KEY: str
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    # Restoranlar ishlaydigan vaqt mintaqasi: bronlar bazada shu mintaqada saqlanadi
+    TIMEZONE: str = "Asia/Tashkent"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

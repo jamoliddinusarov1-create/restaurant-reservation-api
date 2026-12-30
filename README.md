@@ -66,6 +66,10 @@ Barcha manzillar `/api/v1` bilan boshlanadi.
 | GET | `/reservations/my` | Mening bronlarim | Foydalanuvchi |
 | PATCH | `/reservations/{reservation_id}/status` | Bron holatini o'zgartirish | Bron egasi yoki admin |
 
+## Vaqt mintaqasi
+
+Bronlar Toshkent vaqtida saqlanadi. `18:00+05:00` va `13:00+00:00` bitta vaqt deb hisoblanadi, mintaqasiz yuborilgan vaqt esa Toshkent vaqti deb olinadi. Boshqa mintaqa kerak bo'lsa, `.env` faylida `TIMEZONE` ni o'zgartiring.
+
 ## Loyiha tuzilishi
 
 ```

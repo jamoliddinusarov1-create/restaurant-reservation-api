@@ -1,10 +1,10 @@
-from datetime import datetime
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.core.database import get_db
+from app.core.timezone import LocalDatetime, local_now
 from app.crud.crud_reservation import (
     check_table_conflict,
     create_reservation,
@@ -30,8 +30,8 @@ router = APIRouter()
 @router.get("/available", response_model=List[TableOut])
 def get_available_tables_endpoint(
     restaurant_id: int,
-    start_time: datetime = Query(..., description="Format: YYYY-MM-DDTHH:MM:SS"),
-    end_time: datetime = Query(..., description="Format: YYYY-MM-DDTHH:MM:SS"),
+    start_time: LocalDatetime = Query(..., description="Format: YYYY-MM-DDTHH:MM:SS"),
+    end_time: LocalDatetime = Query(..., description="Format: YYYY-MM-DDTHH:MM:SS"),
     db: Session = Depends(get_db),
 ):
     if start_time >= end_time:
@@ -52,7 +52,7 @@ def create_new_reservation(
     if reservation_in.start_time >= reservation_in.end_time:
         raise HTTPException(status_code=400, detail="Vaqt oralig'i noto'g'ri kiritilgan.")
 
-    if reservation_in.start_time < datetime.now(reservation_in.start_time.tzinfo):
+    if reservation_in.start_time < local_now():
         raise HTTPException(status_code=400, detail="O'tib ketgan vaqtga bron qilib bo'lmaydi.")
     
     table = get_table(db, table_id=reservation_in.table_id)
