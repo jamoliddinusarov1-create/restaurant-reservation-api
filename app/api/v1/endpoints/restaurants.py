@@ -1,5 +1,5 @@
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_active_superuser, get_current_user
@@ -12,7 +12,11 @@ router = APIRouter()
 
 
 @router.get("/", response_model=List[RestaurantOut])
-def list_restaurants(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+def list_restaurants(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
     return get_restaurants(db, skip=skip, limit=limit)
 
 
