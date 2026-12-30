@@ -34,5 +34,10 @@ def login(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Noto'g'ri email yoki parol.",
         )
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Foydalanuvchi faol emas.",
+        )
     access_token = create_access_token(subject=user.email)
     return {"access_token": access_token, "token_type": "bearer"}
