@@ -23,3 +23,11 @@ def test_inactive_user_cannot_login(client, inactive_user):
 def test_old_token_of_inactive_user_is_rejected(client, inactive_user):
     response = client.get("/api/v1/reservations/my", headers=inactive_user)
     assert response.status_code == 401
+
+
+@pytest.mark.parametrize("password", ["", "qisqa", "a" * 73])
+def test_bad_password_is_rejected(client, password):
+    response = client.post(
+        "/api/v1/auth/register", json={"email": EMAIL, "password": password}
+    )
+    assert response.status_code == 422
