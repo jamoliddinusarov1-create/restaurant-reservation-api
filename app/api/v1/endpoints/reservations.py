@@ -1,8 +1,9 @@
-from typing import List
+from datetime import date
+from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_active_superuser, get_current_user
 from app.core.database import get_db
 from app.core.timezone import LocalDatetime, local_now
 from app.crud.crud_reservation import (
@@ -10,6 +11,7 @@ from app.crud.crud_reservation import (
     create_reservation,
     get_available_tables,
     get_reservation,
+    get_restaurant_reservations,
     get_user_reservations,
     update_reservation_status,
 )
@@ -88,6 +90,18 @@ def get_my_reservations(
     current_user: User = Depends(get_current_user),
 ):
     return get_user_reservations(db, user_id=current_user.id)
+
+
+@router.get("/restaurant/{restaurant_id}", response_model=List[ReservationOut])
+def list_restaurant_reservations(
+    restaurant_id: int,
+    day: Optional[date] = Query(None, description="Format: YYYY-MM-DD"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_superuser),
+):
+    if not get_restaurant(db, restaurant_id=restaurant_id):
+        raise HTTPException(status_code=404, detail="Restoran topilmadi.")
+    return get_restaurant_reservations(db, restaurant_id=restaurant_id, day=day)
 
 
 @router.patch("/{reservation_id}/status", response_model=ReservationOut)

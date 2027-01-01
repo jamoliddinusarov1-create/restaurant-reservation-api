@@ -163,3 +163,22 @@ def test_available_filters_by_guests_and_bookings(client, db, table, login):
     client.post(URL, json=payload(table, 19, 21), headers=login("ali@example.com"))
     assert numbers(3) == ["2"]
     assert numbers(9) == []
+
+
+def test_admin_sees_restaurant_reservations_by_day(client, table, login, admin):
+    user = login("ali@example.com")
+    late = payload(table, 20, 21)
+    early = payload(table, 12, 13)
+    for data in (late, early):
+        assert client.post(URL, json=data, headers=user).status_code == 201
+
+    url = f"{URL}restaurant/{table.restaurant_id}"
+    day = early["start_time"][:10]
+    starts = [r["start_time"] for r in client.get(url, params={"day": day}, headers=admin).json()]
+    assert starts == [early["start_time"], late["start_time"]]
+    assert client.get(url, params={"day": "2020-01-01"}, headers=admin).json() == []
+    assert len(client.get(url, headers=admin).json()) == 2
+    assert client.get(url, headers=user).status_code == 403
+    # Mijozning o'z ro'yxati ham vaqt bo'yicha tartiblangan
+    mine = client.get(URL + "my", headers=user).json()
+    assert [r["start_time"] for r in mine] == starts

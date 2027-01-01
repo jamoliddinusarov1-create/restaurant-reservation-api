@@ -16,7 +16,12 @@ def lock_table(db: Session, table_id: int):
 
 
 def get_tables_by_restaurant(db: Session, restaurant_id: int):
-    return db.query(Table).filter(Table.restaurant_id == restaurant_id).all()
+    return (
+        db.query(Table)
+        .filter(Table.restaurant_id == restaurant_id)
+        .order_by(Table.id)
+        .all()
+    )
 
 
 def get_table_by_number(db: Session, restaurant_id: int, table_number: str):

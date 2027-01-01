@@ -69,6 +69,7 @@ Barcha manzillar `/api/v1` bilan boshlanadi.
 | GET | `/reservations/available` | Bo'sh stollar (`guests` bo'yicha sig'imi yetadiganlari) | Hamma |
 | POST | `/reservations/` | Stol bron qilish | Foydalanuvchi |
 | GET | `/reservations/my` | Mening bronlarim | Foydalanuvchi |
+| GET | `/reservations/restaurant/{restaurant_id}` | Restoran bronlari (`day` bo'yicha) | Admin |
 | PATCH | `/reservations/{reservation_id}/status` | Bron holatini o'zgartirish | Bron egasi yoki admin |
 
 ## Vaqt mintaqasi

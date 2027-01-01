@@ -8,7 +8,7 @@ def get_restaurant(db: Session, restaurant_id: int):
 
 
 def get_restaurants(db: Session, skip: int = 0, limit: int = 100):
-    return db.query(Restaurant).offset(skip).limit(limit).all()
+    return db.query(Restaurant).order_by(Restaurant.id).offset(skip).limit(limit).all()
 
 
 def update_restaurant(

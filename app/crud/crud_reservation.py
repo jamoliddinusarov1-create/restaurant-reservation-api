@@ -1,4 +1,6 @@
-from datetime import datetime
+from datetime import date, datetime, time, timedelta
+from typing import Optional
+
 from sqlalchemy import and_
 from sqlalchemy.orm import Session
 from app.models.reservation import Reservation, ReservationStatus
@@ -28,7 +30,29 @@ def get_reservation(db: Session, reservation_id: int):
 
 
 def get_user_reservations(db: Session, user_id: int):
-    return db.query(Reservation).filter(Reservation.user_id == user_id).all()
+    return (
+        db.query(Reservation)
+        .filter(Reservation.user_id == user_id)
+        .order_by(Reservation.start_time, Reservation.id)
+        .all()
+    )
+
+
+def get_restaurant_reservations(
+    db: Session, restaurant_id: int, day: Optional[date] = None
+):
+    query = (
+        db.query(Reservation)
+        .join(Reservation.table)
+        .filter(Table.restaurant_id == restaurant_id)
+    )
+    if day is not None:
+        start = datetime.combine(day, time.min)
+        query = query.filter(
+            Reservation.start_time < start + timedelta(days=1),
+            Reservation.end_time > start,
+        )
+    return query.order_by(Reservation.start_time, Reservation.id).all()
 
 
 def get_available_tables(
