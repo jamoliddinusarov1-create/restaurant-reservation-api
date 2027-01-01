@@ -32,6 +32,7 @@ def get_available_tables_endpoint(
     restaurant_id: int,
     start_time: LocalDatetime = Query(..., description="Format: YYYY-MM-DDTHH:MM:SS"),
     end_time: LocalDatetime = Query(..., description="Format: YYYY-MM-DDTHH:MM:SS"),
+    guests: int = Query(1, ge=1, description="Mehmonlar soni"),
     db: Session = Depends(get_db),
 ):
     if start_time >= end_time:
@@ -40,7 +41,13 @@ def get_available_tables_endpoint(
     if not get_restaurant(db, restaurant_id=restaurant_id):
         raise HTTPException(status_code=404, detail="Restoran topilmadi.")
 
-    return get_available_tables(db, restaurant_id=restaurant_id, start_time=start_time, end_time=end_time)
+    return get_available_tables(
+        db,
+        restaurant_id=restaurant_id,
+        start_time=start_time,
+        end_time=end_time,
+        guests=guests,
+    )
 
 
 @router.post("/", response_model=ReservationOut, status_code=status.HTTP_201_CREATED)

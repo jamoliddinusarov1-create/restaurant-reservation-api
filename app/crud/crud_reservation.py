@@ -1,7 +1,8 @@
 from datetime import datetime
-from sqlalchemy import and_, or_
+from sqlalchemy import and_
 from sqlalchemy.orm import Session
 from app.models.reservation import Reservation, ReservationStatus
+from app.models.table import Table
 from app.schemas.reservation import ReservationCreate
 
 
@@ -30,17 +31,27 @@ def get_user_reservations(db: Session, user_id: int):
     return db.query(Reservation).filter(Reservation.user_id == user_id).all()
 
 
-def get_available_tables(db: Session, restaurant_id: int, start_time: datetime, end_time: datetime):
-    from app.models.table import Table
-    # Barcha stollarni olamiz
-    all_tables = db.query(Table).filter(Table.restaurant_id == restaurant_id).all()
-    
-    available = []
-    for table in all_tables:
-        has_conflict = check_table_conflict(db, table.id, start_time, end_time)
-        if not has_conflict:
-            available.append(table)
-    return available
+def get_available_tables(
+    db: Session,
+    restaurant_id: int,
+    start_time: datetime,
+    end_time: datetime,
+    guests: int = 1,
+):
+    """Sig'imi yetadigan bo'sh stollar, eng kichigi birinchi"""
+    is_booked = Table.reservations.any(
+        and_(
+            Reservation.status == ReservationStatus.CONFIRMED,
+            Reservation.start_time < end_time,
+            Reservation.end_time > start_time,
+        )
+    )
+    return (
+        db.query(Table)
+        .filter(Table.restaurant_id == restaurant_id, Table.seats >= guests, ~is_booked)
+        .order_by(Table.seats, Table.id)
+        .all()
+    )
 
 
 def create_reservation(db: Session, reservation_in: ReservationCreate, user_id: int):

@@ -1,5 +1,7 @@
 from datetime import datetime, timedelta
 
+from app.models.table import Table
+
 import pytest
 
 URL = "/api/v1/reservations/"
@@ -137,3 +139,27 @@ def test_mixed_timezone_formats_are_accepted(client, table, login):
     data["start_time"] += "+05:00"
     response = client.post(URL, json=data, headers=login("ali@example.com"))
     assert response.status_code == 201
+
+
+def test_available_filters_by_guests_and_bookings(client, db, table, login):
+    big = Table(table_number="2", seats=8, restaurant_id=table.restaurant_id)
+    small = Table(table_number="3", seats=2, restaurant_id=table.restaurant_id)
+    db.add_all([big, small])
+    db.commit()
+
+    def numbers(guests):
+        data = payload(table, 18, 20)
+        params = {
+            "restaurant_id": table.restaurant_id,
+            "start_time": data["start_time"],
+            "end_time": data["end_time"],
+            "guests": guests,
+        }
+        response = client.get(URL + "available", params=params)
+        return [t["table_number"] for t in response.json()]
+
+    assert numbers(1) == ["3", "1", "2"]
+    assert numbers(3) == ["1", "2"]
+    client.post(URL, json=payload(table, 19, 21), headers=login("ali@example.com"))
+    assert numbers(3) == ["2"]
+    assert numbers(9) == []
