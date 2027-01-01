@@ -13,7 +13,7 @@ from app.crud.crud_reservation import (
     get_user_reservations,
     update_reservation_status,
 )
-from app.crud.crud_table import get_table
+from app.crud.crud_table import lock_table
 from app.crud.crud_restaurant import get_restaurant
 from app.models.user import User
 from app.models.reservation import ReservationStatus
@@ -55,7 +55,7 @@ def create_new_reservation(
     if reservation_in.start_time < local_now():
         raise HTTPException(status_code=400, detail="O'tib ketgan vaqtga bron qilib bo'lmaydi.")
     
-    table = get_table(db, table_id=reservation_in.table_id)
+    table = lock_table(db, table_id=reservation_in.table_id)
     if not table:
         raise HTTPException(status_code=404, detail="Stol topilmadi.")
 
@@ -99,6 +99,7 @@ def change_reservation_status(
         raise HTTPException(status_code=403, detail="Ruxsat etilmagan.")
 
     # Bekor qilingan bron qayta tasdiqlansa, stol hali bo'shligini tekshiramiz
+    lock_table(db, table_id=reservation.table_id)
     if (
         status_in.status == ReservationStatus.CONFIRMED
         and reservation.status != ReservationStatus.CONFIRMED

@@ -48,6 +48,8 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
+Bir vaqtda kelgan so'rovlar testi PostgreSQL talab qiladi va `TEST_POSTGRES_URL` berilmasa o'tkazib yuboriladi. Unga alohida bo'sh baza bering: test undagi jadvallarni o'chiradi.
+
 `main`ga har bir push va pull requestda testlar GitHub Actions'da ham ishga tushadi.
 
 ## Endpointlar

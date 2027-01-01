@@ -7,6 +7,14 @@ def get_table(db: Session, table_id: int):
     return db.query(Table).filter(Table.id == table_id).first()
 
 
+def lock_table(db: Session, table_id: int):
+    """
+    Stolni tranzaksiya tugaguncha qulflaydi. Bir stolga bir lahzada kelgan
+    so'rovlar navbat bilan tekshiriladi, aks holda ikkalasi ham uni bo'sh deb ko'radi.
+    """
+    return db.query(Table).filter(Table.id == table_id).with_for_update().first()
+
+
 def get_tables_by_restaurant(db: Session, restaurant_id: int):
     return db.query(Table).filter(Table.restaurant_id == restaurant_id).all()
 
