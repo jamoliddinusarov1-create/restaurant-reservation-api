@@ -1,5 +1,5 @@
 from typing import Optional
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 
 class RestaurantBase(BaseModel):
@@ -16,6 +16,14 @@ class RestaurantCreate(RestaurantBase):
 class RestaurantUpdate(RestaurantBase):
     name: Optional[str] = None
     address: Optional[str] = None
+
+    # Maydonni yubormaslik mumkin, lekin bu ikkisini null qilib bo'lmaydi
+    @field_validator("name", "address")
+    @classmethod
+    def not_null(cls, value):
+        if value is None:
+            raise ValueError("Bu maydon bo'sh bo'lishi mumkin emas")
+        return value
 
 
 class RestaurantOut(RestaurantBase):

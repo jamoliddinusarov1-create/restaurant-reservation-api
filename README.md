@@ -63,6 +63,7 @@ Barcha manzillar `/api/v1` bilan boshlanadi.
 | GET | `/restaurants/` | Restoranlar ro'yxati | Hamma |
 | GET | `/restaurants/{restaurant_id}` | Bitta restoran | Hamma |
 | POST | `/restaurants/` | Restoran qo'shish | Admin |
+| PATCH | `/restaurants/{restaurant_id}` | Restoranni tahrirlash | Admin |
 | GET | `/tables/restaurant/{restaurant_id}` | Restoran stollari | Hamma |
 | POST | `/tables/` | Stol qo'shish | Admin |
 | GET | `/reservations/available` | Bo'sh stollar | Hamma |

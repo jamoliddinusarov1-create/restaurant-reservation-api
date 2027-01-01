@@ -11,6 +11,16 @@ def get_restaurants(db: Session, skip: int = 0, limit: int = 100):
     return db.query(Restaurant).offset(skip).limit(limit).all()
 
 
+def update_restaurant(
+    db: Session, restaurant: Restaurant, restaurant_in: RestaurantUpdate
+):
+    for field, value in restaurant_in.model_dump(exclude_unset=True).items():
+        setattr(restaurant, field, value)
+    db.commit()
+    db.refresh(restaurant)
+    return restaurant
+
+
 def create_restaurant(db: Session, restaurant_in: RestaurantCreate):
     db_restaurant = Restaurant(
         name=restaurant_in.name,

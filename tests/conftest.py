@@ -15,6 +15,7 @@ from app.core.database import Base, get_db
 from app.main import app as fastapi_app
 from app.models.restaurant import Restaurant
 from app.models.table import Table
+from app.models.user import User
 
 
 @pytest.fixture
@@ -63,3 +64,13 @@ def login(client):
         return {"Authorization": f"Bearer {response.json()['access_token']}"}
 
     return _login
+
+
+@pytest.fixture
+def admin(db, login):
+    headers = login("admin@example.com")
+    db.query(User).filter(User.email == "admin@example.com").update(
+        {"is_superuser": True}
+    )
+    db.commit()
+    return headers

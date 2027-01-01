@@ -6,16 +6,6 @@ from app.models.user import User
 URL = "/api/v1/tables/"
 
 
-@pytest.fixture
-def admin(db, login):
-    headers = login("admin@example.com")
-    db.query(User).filter(User.email == "admin@example.com").update(
-        {"is_superuser": True}
-    )
-    db.commit()
-    return headers
-
-
 @pytest.mark.parametrize("seats, expected", [(4, 201), (1, 201), (0, 422), (-2, 422)])
 def test_table_seats_must_be_positive(client, table, admin, seats, expected):
     data = {"table_number": "2", "seats": seats, "restaurant_id": table.restaurant_id}
